@@ -23,7 +23,6 @@ class Turnstile extends Tags
 
         return Blade::renderComponent(new Widget(
             handle: $this->stringParam('handle') ?? 'turnstile',
-            frontend: $this->stringParam('frontend'),
             theme: $this->stringParam('theme'),
             size: $this->stringParam('size'),
             appearance: $this->stringParam('appearance'),

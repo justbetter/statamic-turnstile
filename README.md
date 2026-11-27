@@ -1,6 +1,6 @@
 # Statamic Turnstile
 
-Cloudflare Turnstile protection for Statamic 6 forms. It works with AJAX-submitted forms and ships adapters for Alpine, Vue 3 and plain JS.
+Cloudflare Turnstile protection for Statamic 6 forms. It works with AJAX-submitted forms and with any frontend: plain JS, Alpine or Vue (including Rapidez).
 
 - **Per form:** add a `Turnstile` field to a form blueprint.
 - **Per environment:** nothing is rendered or verified unless `TURNSTILE_ENABLED=true` and both keys are set. That way you can share blueprints between test and production and only protect production.
@@ -17,8 +17,6 @@ composer require justbetter/statamic-turnstile
 TURNSTILE_ENABLED=true
 TURNSTILE_SITE_KEY=
 TURNSTILE_SECRET_KEY=
-# alpine (default), vue or vanilla
-TURNSTILE_FRONTEND=alpine
 ```
 
 Optionally publish the config with `php artisan vendor:publish --tag=justbetter-turnstile` (published to `config/justbetter/turnstile.php`).
@@ -26,9 +24,24 @@ Optionally publish the config with `php artisan vendor:publish --tag=justbetter-
 | Key | Default | |
 |---|---|---|
 | `enabled` | `false` | Turns Turnstile on for this environment. |
-| `frontend` | `alpine` | Which markup the widget renders. |
+| `sites` | `[]` | Keys per site handle, see [Multisite](#multisite). |
 | `fail_open` | `false` | Accept submissions when Cloudflare can't be reached. Either way, the failure is logged. |
 | `check_hostname` | `true` | Reject tokens issued for a different hostname than the request. |
+
+### Multisite
+
+One Turnstile widget can cover several hostnames, so most multisites only need the global keys. When sites need their own widget (for example sites in different Cloudflare accounts), set keys per site handle in the published config:
+
+```php
+'sites' => [
+    'nl' => [
+        'site_key' => env('TURNSTILE_NL_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_NL_SECRET_KEY'),
+    ],
+],
+```
+
+A key set for a site overrides the global key, and sites without an entry use the global keys. An empty key turns Turnstile off for that site. The widget uses the keys of the current site, and a submission is verified with the keys of the site it was submitted from, which is the same site Statamic uses for the submission.
 
 ### Local testing
 
@@ -52,7 +65,7 @@ For custom form markup:
 
 ```blade
 <x-turnstile::widget handle="turnstile" />
-<x-turnstile::widget handle="turnstile" frontend="vue" theme="dark" size="compact" />
+<x-turnstile::widget handle="turnstile" theme="dark" size="compact" />
 ```
 
 ```antlers
@@ -61,35 +74,19 @@ For custom form markup:
 
 ### JavaScript
 
-Pick the adapter that matches your frontend. Each one loads Cloudflare's script itself, on demand.
-
-**Alpine**
+Import the script once in your site's JS. It loads Cloudflare's script itself, on demand, and watches the DOM, so widgets that Alpine, Vue or an AJAX request add later are rendered too. This works the same on plain Antlers sites, Alpine and Vue 3, including Rapidez.
 
 ```js
-import turnstile from '../../vendor/justbetter/statamic-turnstile/resources/js/alpine.js'
-
-Alpine.plugin(turnstile)
+import '../../vendor/justbetter/statamic-turnstile/resources/js/turnstile.js'
 ```
 
-**Vue 3 (Rapidez)**
+The widget dispatches bubbling `turnstile:verified` (`event.detail.token`), `turnstile:expired` and `turnstile:error` events, so you can listen to it from any framework:
 
-Set `TURNSTILE_FRONTEND=vue`, then register the component globally:
-
-```js
-import TurnstileWidget from '../../vendor/justbetter/statamic-turnstile/resources/js/vue.js'
-
-app.component('turnstile-widget', TurnstileWidget)
+```html
+<form @turnstile:verified="canSubmit = true" @turnstile:expired="canSubmit = false">
 ```
 
-The component emits `verified`, `expired` and `error`, and exposes `reset()` and `getToken()`. Vue 2 is not supported.
-
-**Plain JS (Antlers sites without a framework)**
-
-Set `TURNSTILE_FRONTEND=vanilla`, then:
-
-```js
-import '../../vendor/justbetter/statamic-turnstile/resources/js/vanilla.js'
-```
+`window.JustBetterTurnstile` exposes `reset(target)`, `getToken(target)`, `render(element, options)` and `remove(target)`, where `target` is the widget or any ancestor such as the form.
 
 ### AJAX submissions
 

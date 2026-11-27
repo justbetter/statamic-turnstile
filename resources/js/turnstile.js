@@ -20,7 +20,6 @@ function eachWidget(node, callback) {
     node.querySelectorAll(SELECTOR).forEach(callback)
 }
 
-// Do not use inside DOM controlled by Vue; use the Vue component there instead.
 export function init(root = document) {
     root.querySelectorAll(SELECTOR).forEach((element) => render(element, optionsFor(element)))
 

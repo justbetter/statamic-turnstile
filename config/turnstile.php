@@ -21,15 +21,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Frontend
+    | Sites
     |--------------------------------------------------------------------------
     |
-    | The markup the widget renders, matching the JS adapter the site uses.
-    | Supported: "alpine", "vue", "vanilla"
+    | Keys per Statamic site handle, for multisites that need a different
+    | Turnstile widget per site. A key set here overrides the global key
+    | above; an empty key turns Turnstile off for that site.
     |
     */
 
-    'frontend' => env('TURNSTILE_FRONTEND', 'alpine'),
+    'sites' => [
+        // 'nl' => [
+        //     'site_key' => env('TURNSTILE_NL_SITE_KEY'),
+        //     'secret_key' => env('TURNSTILE_NL_SECRET_KEY'),
+        // ],
+    ],
 
     /*
     |--------------------------------------------------------------------------

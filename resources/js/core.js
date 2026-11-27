@@ -104,6 +104,9 @@ export async function render(element, options = {}) {
 
     Object.keys(config).forEach((key) => config[key] === undefined && delete config[key])
 
+    // Vue can copy an earlier widget into this element when it compiles the server markup as a template.
+    element.replaceChildren()
+
     state.id = turnstile.render(element, config)
     element.setAttribute('data-turnstile-widget-id', state.id)
 

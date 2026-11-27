@@ -5,31 +5,31 @@ namespace JustBetter\StatamicTurnstile;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
+use Statamic\Facades\Site as SiteFacade;
+use Statamic\Sites\Site;
 
 class Turnstile
 {
-    public const array FRONTENDS = ['alpine', 'vue', 'vanilla'];
-
-    public function isActive(): bool
+    public function isActive(?Site $site = null): bool
     {
         return config('justbetter.turnstile.enabled') == true
-            && $this->siteKey() !== ''
-            && $this->secretKey() !== '';
+            && $this->siteKey($site) !== ''
+            && $this->secretKey($site) !== '';
     }
 
-    public function siteKey(): string
+    public function siteKey(?Site $site = null): string
     {
-        return $this->stringConfig('justbetter.turnstile.site_key');
+        return $this->key('site_key', $site);
     }
 
-    public function frontend(?string $frontend = null): string
+    public function submissionSite(): Site
     {
-        $frontend ??= $this->stringConfig('justbetter.turnstile.frontend');
-
-        return in_array($frontend, self::FRONTENDS, true) ? $frontend : 'alpine';
+        /** @var Site */
+        return SiteFacade::findByUrl(URL::previous()) ?? SiteFacade::default();
     }
 
-    public function verify(?string $token, ?string $ip = null, ?string $hostname = null): bool
+    public function verify(?string $token, ?string $ip = null, ?string $hostname = null, ?Site $site = null): bool
     {
         if ($token === null || $token === '') {
             return false;
@@ -39,7 +39,7 @@ class Turnstile
             $response = Http::asForm()
                 ->timeout($this->intConfig('justbetter.turnstile.timeout', 5))
                 ->post($this->stringConfig('justbetter.turnstile.verify_url'), array_filter([
-                    'secret' => $this->secretKey(),
+                    'secret' => $this->secretKey($site),
                     'response' => $token,
                     'remoteip' => $ip,
                 ]));
@@ -73,9 +73,26 @@ class Turnstile
         return true;
     }
 
-    protected function secretKey(): string
+    protected function secretKey(?Site $site = null): string
     {
-        return $this->stringConfig('justbetter.turnstile.secret_key');
+        return $this->key('secret_key', $site);
+    }
+
+    protected function key(string $key, ?Site $site): string
+    {
+        $overrides = config('justbetter.turnstile.sites.'.($site ?? $this->currentSite())->handle());
+
+        if (is_array($overrides) && array_key_exists($key, $overrides)) {
+            return is_string($overrides[$key]) ? $overrides[$key] : '';
+        }
+
+        return $this->stringConfig('justbetter.turnstile.'.$key);
+    }
+
+    protected function currentSite(): Site
+    {
+        /** @var Site */
+        return SiteFacade::current();
     }
 
     protected function unreachable(string $reason): bool

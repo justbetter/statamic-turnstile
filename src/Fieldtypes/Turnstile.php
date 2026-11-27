@@ -30,12 +30,15 @@ class Turnstile extends Fieldtype
     /** @return array<int, mixed> */
     public function rules(): array
     {
-        if (! app(TurnstileService::class)->isActive()) {
+        $turnstile = app(TurnstileService::class);
+        $site = $turnstile->submissionSite();
+
+        if (! $turnstile->isActive($site)) {
             return [];
         }
 
         // An explicit "required" prevents Statamic from adding "nullable", which would skip the token rule.
-        return ['required', new ValidTurnstileToken];
+        return ['required', new ValidTurnstileToken($site)];
     }
 
     public function process(mixed $data): mixed

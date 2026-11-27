@@ -12,35 +12,15 @@ use Statamic\Fields\Field;
 class RenderingTest extends TestCase
 {
     #[Test]
-    public function it_renders_the_alpine_widget_by_default(): void
+    public function it_renders_the_widget(): void
     {
-        $html = Blade::render('<x-turnstile::widget handle="captcha" theme="dark" />');
-
-        $this->assertStringContainsString('x-turnstile=', $html);
-        $this->assertStringContainsString('test-site-key', $html);
-        $this->assertStringContainsString('captcha', $html);
-        $this->assertStringContainsString('dark', $html);
-    }
-
-    #[Test]
-    public function it_renders_the_vue_widget(): void
-    {
-        $html = Blade::render('<x-turnstile::widget frontend="vue" size="compact" />');
-
-        $this->assertStringContainsString('<turnstile-widget', $html);
-        $this->assertStringContainsString('sitekey="test-site-key"', $html);
-        $this->assertStringContainsString('response-field-name="turnstile"', $html);
-        $this->assertStringContainsString('size="compact"', $html);
-    }
-
-    #[Test]
-    public function it_renders_the_vanilla_widget(): void
-    {
-        $html = Blade::render('<x-turnstile::widget frontend="vanilla" />');
+        $html = Blade::render('<x-turnstile::widget handle="captcha" theme="dark" size="compact" />');
 
         $this->assertStringContainsString('data-jb-turnstile', $html);
         $this->assertStringContainsString('data-sitekey="test-site-key"', $html);
-        $this->assertStringContainsString('data-response-field-name="turnstile"', $html);
+        $this->assertStringContainsString('data-response-field-name="captcha"', $html);
+        $this->assertStringContainsString('data-theme="dark"', $html);
+        $this->assertStringContainsString('data-size="compact"', $html);
     }
 
     #[Test]
@@ -55,9 +35,9 @@ class RenderingTest extends TestCase
     #[Test]
     public function it_renders_the_antlers_tag(): void
     {
-        $html = (string) Antlers::parse('{{ turnstile }}{{ turnstile:widget handle="captcha" frontend="vanilla" }}', [], true);
+        $html = (string) Antlers::parse('{{ turnstile }}{{ turnstile:widget handle="captcha" }}', [], true);
 
-        $this->assertStringContainsString('x-turnstile=', $html);
+        $this->assertStringContainsString('data-response-field-name="turnstile"', $html);
         $this->assertStringContainsString('data-response-field-name="captcha"', $html);
     }
 

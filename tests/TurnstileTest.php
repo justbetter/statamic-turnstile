@@ -43,18 +43,6 @@ class TurnstileTest extends TestCase
     }
 
     #[Test]
-    public function it_resolves_the_frontend(): void
-    {
-        $this->assertSame('alpine', $this->turnstile()->frontend());
-        $this->assertSame('vue', $this->turnstile()->frontend('vue'));
-        $this->assertSame('alpine', $this->turnstile()->frontend('react'));
-
-        config()->set('justbetter.turnstile.frontend', 'vanilla');
-
-        $this->assertSame('vanilla', $this->turnstile()->frontend());
-    }
-
-    #[Test]
     public function it_rejects_a_missing_token_without_calling_cloudflare(): void
     {
         Http::fake();

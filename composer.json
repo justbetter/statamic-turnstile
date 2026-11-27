@@ -1,6 +1,6 @@
 {
     "name": "justbetter/statamic-turnstile",
-    "description": "Cloudflare Turnstile protection for Statamic forms, with Alpine, Vue 3 and vanilla JS adapters",
+    "description": "Cloudflare Turnstile protection for Statamic forms",
     "keywords": [
         "statamic",
         "cloudflare",
