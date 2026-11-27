@@ -5,8 +5,8 @@ namespace JustBetter\StatamicTurnstile\Tests;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
-use Statamic\Facades\Blueprint;
-use Statamic\Facades\Form;
+use Statamic\Facades\Form as FormFacade;
+use Statamic\Forms\Form;
 use Symfony\Component\HttpFoundation\Response;
 
 class FormSubmissionTest extends TestCase
@@ -15,15 +15,13 @@ class FormSubmissionTest extends TestCase
     {
         parent::setUp();
 
-        $blueprint = Blueprint::makeFromFields([
-            'name' => ['type' => 'text'],
-            'turnstile' => ['type' => 'turnstile'],
-        ]);
-
-        Blueprint::shouldReceive('find')->with('forms.contact')->andReturn($blueprint);
-
-        $form = Form::make('contact');
+        /** @var Form $form */
+        $form = FormFacade::make('contact');
         $form->title('Contact');
+        $form->formFields(['fields' => [
+            ['handle' => 'name', 'field' => ['type' => 'text']],
+            ['handle' => 'turnstile', 'field' => ['type' => 'turnstile']],
+        ]]);
         $form->save();
     }
 
