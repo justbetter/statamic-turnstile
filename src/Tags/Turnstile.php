@@ -26,6 +26,7 @@ class Turnstile extends Tags
             theme: $this->stringParam('theme'),
             size: $this->stringParam('size'),
             appearance: $this->stringParam('appearance'),
+            language: $this->stringParam('language'),
         ));
     }
 

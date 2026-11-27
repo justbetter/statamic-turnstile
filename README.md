@@ -72,6 +72,18 @@ For custom form markup:
 {{ turnstile:widget handle="turnstile" }}
 ```
 
+### Language
+
+The widget is shown in the language of the current Statamic site (its `lang`, for example `nl`). Pass `language` to use another language, or `auto` to follow the visitor's browser:
+
+```blade
+<x-turnstile::widget handle="turnstile" language="auto" />
+```
+
+```antlers
+{{ turnstile:widget handle="turnstile" language="auto" }}
+```
+
 ### JavaScript
 
 Import the script once in your site's JS. It loads Cloudflare's script itself, on demand, and watches the DOM, so widgets that Alpine, Vue or an AJAX request add later are rendered too. This works the same on plain Antlers sites, Alpine and Vue 3, including Rapidez.

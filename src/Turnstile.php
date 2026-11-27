@@ -23,6 +23,11 @@ class Turnstile
         return $this->key('site_key', $site);
     }
 
+    public function language(?Site $site = null): string
+    {
+        return ($site ?? $this->currentSite())->lang();
+    }
+
     public function submissionSite(): Site
     {
         /** @var Site */

@@ -24,6 +24,30 @@ class RenderingTest extends TestCase
     }
 
     #[Test]
+    public function it_renders_the_widget_in_the_language_of_the_current_site(): void
+    {
+        $html = Blade::render('<x-turnstile::widget />');
+
+        $this->assertStringContainsString('data-language="en"', $html);
+    }
+
+    #[Test]
+    public function it_renders_the_widget_in_the_given_language(): void
+    {
+        $html = Blade::render('<x-turnstile::widget language="auto" />');
+
+        $this->assertStringContainsString('data-language="auto"', $html);
+    }
+
+    #[Test]
+    public function it_passes_the_language_from_the_antlers_tag(): void
+    {
+        $html = (string) Antlers::parse('{{ turnstile:widget language="de" }}', [], true);
+
+        $this->assertStringContainsString('data-language="de"', $html);
+    }
+
+    #[Test]
     public function it_renders_nothing_when_inactive(): void
     {
         $this->disableTurnstile();

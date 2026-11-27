@@ -53,7 +53,7 @@ function widgetElements(target) {
  * Rendering the same element twice is a no-op.
  *
  * @param {HTMLElement} element
- * @param {{ sitekey: string, responseFieldName?: string, theme?: string, size?: string, appearance?: string, onVerified?: Function, onExpired?: Function, onError?: Function }} options
+ * @param {{ sitekey: string, responseFieldName?: string, theme?: string, size?: string, appearance?: string, language?: string, onVerified?: Function, onExpired?: Function, onError?: Function }} options
  */
 export async function render(element, options = {}) {
     if (!element || widgets.has(element)) {
@@ -87,6 +87,7 @@ export async function render(element, options = {}) {
         theme: options.theme,
         size: options.size,
         appearance: options.appearance,
+        language: options.language,
         'refresh-expired': 'auto',
         callback: (token) => {
             dispatch(element, 'verified', { token })

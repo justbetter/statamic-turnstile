@@ -13,6 +13,7 @@ class Widget extends Component
         public ?string $theme = null,
         public ?string $size = null,
         public ?string $appearance = null,
+        public ?string $language = null,
     ) {}
 
     public function shouldRender(): bool
@@ -29,6 +30,7 @@ class Widget extends Component
                 'theme' => $this->theme,
                 'size' => $this->size,
                 'appearance' => $this->appearance,
+                'language' => $this->language ?? app(Turnstile::class)->language(),
             ]),
         ]);
     }

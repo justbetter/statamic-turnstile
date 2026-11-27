@@ -72,6 +72,15 @@ class MultisiteTest extends TestCase
     }
 
     #[Test]
+    public function it_renders_the_widget_in_the_language_of_the_current_site(): void
+    {
+        SiteFacade::setCurrent('nl');
+
+        $this->assertStringContainsString('data-language="nl"', Blade::render('<x-turnstile::widget />'));
+        $this->assertSame('de', app(Turnstile::class)->language($this->site('de')));
+    }
+
+    #[Test]
     public function it_resolves_the_submission_site_from_the_referer(): void
     {
         $turnstile = app(Turnstile::class);

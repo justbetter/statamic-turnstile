@@ -3,9 +3,9 @@ import { remove, render } from './core.js'
 const SELECTOR = '[data-jb-turnstile]'
 
 function optionsFor(element) {
-    const { sitekey, responseFieldName, theme, size, appearance } = element.dataset
+    const { sitekey, responseFieldName, theme, size, appearance, language } = element.dataset
 
-    return { sitekey, responseFieldName, theme, size, appearance }
+    return { sitekey, responseFieldName, theme, size, appearance, language }
 }
 
 function eachWidget(node, callback) {
