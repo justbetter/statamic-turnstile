@@ -1,4 +1,7 @@
 # Statamic Turnstile
+<a href="https://justbetter.nl" title="JustBetter">
+    <img src="./art/banner.png" alt="Statamic Turnstile banner">
+</a>
 
 Cloudflare Turnstile protection for Statamic 6 forms. It works with AJAX-submitted forms and with any frontend: plain JS, Alpine or Vue (including Rapidez).
 
@@ -124,3 +127,19 @@ Make sure your submit handler shows these errors.
 composer quality   # phpunit, phpstan (level 9), pint
 composer coverage  # 100% line coverage on src/
 ```
+
+## Contributing
+
+Please see [CONTRIBUTING](.github/CONTRIBUTING.md) for details.
+
+## Security Vulnerabilities
+
+Please review [our security policy](../../security/policy) on how to report security vulnerabilities.
+
+## License
+
+The MIT License (MIT). Please see [License File](LICENSE) for more information.
+
+<a href="https://justbetter.nl" title="JustBetter">
+    <img src="./art/footer.png" alt="JustBetter logo">
+</a>
