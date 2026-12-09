@@ -53,7 +53,19 @@ class FormSubmissionTest extends TestCase
 
         $this->submit(['name' => 'Kevin'])
             ->assertStatus(400)
-            ->assertJsonStructure(['error' => ['turnstile']]);
+            ->assertJsonPath('error.turnstile', 'Please confirm that you are not a robot.');
+
+        Http::assertNothingSent();
+    }
+
+    #[Test]
+    public function it_rejects_a_submission_with_an_empty_token(): void
+    {
+        Http::fake();
+
+        $this->submit(['name' => 'Kevin', 'turnstile' => ''])
+            ->assertStatus(400)
+            ->assertJsonPath('error.turnstile', 'Please confirm that you are not a robot.');
 
         Http::assertNothingSent();
     }

@@ -37,8 +37,8 @@ class Turnstile extends Fieldtype
             return [];
         }
 
-        // An explicit "required" prevents Statamic from adding "nullable", which would skip the token rule.
-        return ['required', new ValidTurnstileToken($site)];
+        // No "required" rule: its generic message would show the field handle to visitors.
+        return [new ValidTurnstileToken($site)];
     }
 
     public function process(mixed $data): mixed
